@@ -633,7 +633,8 @@
               <div class="d-name" id="dd-fullname">Rahul Sharma</div>
               <div class="d-email" id="dd-email">rahul@sportstribe.com</div>
             </div>
-            <button class="dropdown-item" onclick="showToast('👤','Opening profile...')">👤 My Profile</button>
+            <button class="dropdown-item" onclick="openProfileModal();closeDropdown()">👤 My Profile & Events</button>
+            <button class="dropdown-item" onclick="openGoogleSheet();closeDropdown()">📊 View Data in Google Sheets</button>
             <button class="dropdown-item" onclick="showToast('⚙️','Opening settings...')">⚙️ Settings</button>
             <button class="dropdown-item" onclick="document.getElementById('leaderboard').scrollIntoView({behavior:'smooth'});closeDropdown()">🏆 Leaderboard</button>
             <button class="dropdown-item" onclick="showToast('💳','Opening subscription...')">💳 Subscription</button>
@@ -774,7 +775,7 @@
         <div class="event-body">
           <div class="event-title">Sunday Morning Football</div>
           <div class="event-meta"><div class="event-meta-item">📅 Sun, 2 Mar 2025 · 7:00 AM</div><div class="event-meta-item">📍 Koramangala Football Ground, Bangalore</div><div class="event-meta-item">⚡ Beginner–Intermediate</div></div>
-          <div class="event-footer"><div class="slots">Slots: <strong>4 left</strong> / 14</div><button class="btn btn-primary btn-sm" onclick="showToast('✅','Joined Sunday Football!')">Join Now</button></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>4 left</strong> / 14</div><button class="btn btn-primary btn-sm" id="reg-btn-evt1" onclick="registerEvent('evt1','Sunday Morning Football','football',this)">Join Now</button></div>
         </div>
       </div>
       <div class="event-card fade-in" data-sport="cricket" style="transition-delay:.05s">
@@ -782,7 +783,7 @@
         <div class="event-body">
           <div class="event-title">Corporate T20 Tournament</div>
           <div class="event-meta"><div class="event-meta-item">📅 Sat, 8 Mar 2025 · 8:30 AM</div><div class="event-meta-item">📍 BBMP Ground, Indiranagar, Bangalore</div><div class="event-meta-item">⚡ Corporate Teams</div></div>
-          <div class="event-footer"><div class="slots">Slots: <strong>2 teams</strong> left</div><button class="btn btn-primary btn-sm" onclick="showToast('✅','Team registered!')">Register Team</button></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>2 teams</strong> left</div><button class="btn btn-primary btn-sm" id="reg-btn-evt2" onclick="registerEvent('evt2','Corporate T20 Tournament','cricket',this)">Register Team</button></div>
         </div>
       </div>
       <div class="event-card fade-in" data-sport="watch-party" style="transition-delay:.1s">
@@ -790,7 +791,7 @@
         <div class="event-body">
           <div class="event-title">IPL Final Watch Party 🏏🔥</div>
           <div class="event-meta"><div class="event-meta-item">📅 Sun, 25 May 2025 · 7:00 PM</div><div class="event-meta-item">📍 Toit Brewpub, Indiranagar</div><div class="event-meta-item">🎟️ ₹200 per person</div></div>
-          <div class="event-footer"><div class="slots">Slots: <strong>12 left</strong> / 80</div><button class="btn btn-primary btn-sm" onclick="showToast('🎉','RSVP confirmed for IPL Final!')">RSVP</button></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>12 left</strong> / 80</div><button class="btn btn-primary btn-sm" id="reg-btn-evt3" onclick="registerEvent('evt3','IPL Final Watch Party','watch-party',this)">RSVP</button></div>
         </div>
       </div>
       <div class="event-card fade-in" data-sport="badminton" style="transition-delay:.15s">
@@ -798,7 +799,7 @@
         <div class="event-body">
           <div class="event-title">Weekend Badminton Doubles</div>
           <div class="event-meta"><div class="event-meta-item">📅 Sat, 1 Mar 2025 · 6:00 AM</div><div class="event-meta-item">📍 Smash Badminton Academy, HSR Layout</div><div class="event-meta-item">⚡ All levels welcome</div></div>
-          <div class="event-footer"><div class="slots">Slots: <strong>6 left</strong> / 12</div><button class="btn btn-primary btn-sm" onclick="showToast('✅','Joined Badminton Doubles!')">Join Now</button></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>6 left</strong> / 12</div><button class="btn btn-primary btn-sm" id="reg-btn-evt4" onclick="registerEvent('evt4','Weekend Badminton Doubles','badminton',this)">Join Now</button></div>
         </div>
       </div>
       <div class="event-card fade-in" data-sport="football" style="transition-delay:.2s">
@@ -806,7 +807,7 @@
         <div class="event-body">
           <div class="event-title">5-a-Side Football League</div>
           <div class="event-meta"><div class="event-meta-item">📅 Every Saturday · 6:00 PM</div><div class="event-meta-item">📍 FootballPlus, Whitefield, Bangalore</div><div class="event-meta-item">⚡ Intermediate · ₹150/head</div></div>
-          <div class="event-footer"><div class="slots">Slots: <strong>3 left</strong> / 10</div><button class="btn btn-primary btn-sm" onclick="showToast('✅','Joined the League!')">Join League</button></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>3 left</strong> / 10</div><button class="btn btn-primary btn-sm" id="reg-btn-evt5" onclick="registerEvent('evt5','5-a-Side Football League','football',this)">Join League</button></div>
         </div>
       </div>
       <div class="event-card fade-in" data-sport="watch-party" style="transition-delay:.25s">
@@ -814,7 +815,7 @@
         <div class="event-body">
           <div class="event-title">EPL Matchday Screening</div>
           <div class="event-meta"><div class="event-meta-item">📅 Sat, 1 Mar 2025 · 9:00 PM</div><div class="event-meta-item">📍 The Humming Tree, Indiranagar</div><div class="event-meta-item">🎟️ Free entry with RSVP</div></div>
-          <div class="event-footer"><div class="slots">Slots: <strong>30 left</strong> / 60</div><button class="btn btn-primary btn-sm" onclick="showToast('✅','EPL RSVP done!')">RSVP Free</button></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>30 left</strong> / 60</div><button class="btn btn-primary btn-sm" id="reg-btn-evt6" onclick="registerEvent('evt6','EPL Matchday Screening','watch-party',this)">RSVP Free</button></div>
         </div>
       </div>
     </div>
@@ -1013,18 +1014,38 @@
     <button class="modal-close" onclick="closeModal('create-event-modal')">×</button>
     <div class="modal-title">Create an Event</div>
     <p class="modal-sub">Set up your sports meetup and invite the tribe!</p>
-    <div class="form-group"><label class="form-label">Event Name</label><input class="form-input" type="text" placeholder="e.g. Sunday Morning Football"></div>
+    <div class="form-group"><label class="form-label">Event Name</label><input class="form-input" type="text" id="ce-name" placeholder="e.g. Sunday Morning Football"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div class="form-group"><label class="form-label">Sport Type</label><select class="form-input"><option>⚽ Football</option><option>🏏 Cricket</option><option>🏸 Badminton</option><option>📺 Watch Party</option><option>🏊 Swimming</option></select></div>
-      <div class="form-group"><label class="form-label">Max Participants</label><input class="form-input" type="number" placeholder="14" min="2" max="100"></div>
+      <div class="form-group"><label class="form-label">Sport Type</label><select class="form-input" id="ce-sport"><option>⚽ Football</option><option>🏏 Cricket</option><option>🏸 Badminton</option><option>📺 Watch Party</option><option>🏊 Swimming</option></select></div>
+      <div class="form-group"><label class="form-label">Max Participants</label><input class="form-input" type="number" id="ce-max" placeholder="14" min="2" max="100"></div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date"></div>
-      <div class="form-group"><label class="form-label">Time</label><input class="form-input" type="time"></div>
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="ce-date"></div>
+      <div class="form-group"><label class="form-label">Time</label><input class="form-input" type="time" id="ce-time"></div>
     </div>
-    <div class="form-group"><label class="form-label">Venue / Location</label><input class="form-input" type="text" placeholder="e.g. Koramangala Football Ground, Bangalore"></div>
-    <div class="form-group"><label class="form-label">Entry Fee (₹ · 0 for free)</label><input class="form-input" type="number" placeholder="0" min="0"></div>
-    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="showToast('✅','Event created & listed!');closeModal('create-event-modal')">🚀 Publish Event</button>
+    <div class="form-group"><label class="form-label">Venue / Location</label><input class="form-input" type="text" id="ce-venue" placeholder="e.g. Koramangala Football Ground, Bangalore"></div>
+    <div class="form-group"><label class="form-label">Entry Fee (₹ · 0 for free)</label><input class="form-input" type="number" id="ce-fee" placeholder="0" min="0"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="createEvent()">🚀 Publish Event</button>
+  </div>
+</div>
+
+<!-- Profile Modal -->
+<div class="modal-overlay" id="profile-modal" onclick="if(event.target===this)closeModal('profile-modal')">
+  <div class="modal" style="max-width:560px;max-height:82vh;overflow-y:auto">
+    <button class="modal-close" onclick="closeModal('profile-modal')">×</button>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap">
+      <div id="profile-modal-av" style="width:56px;height:56px;border-radius:50%;background:var(--gradient);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;color:#fff;flex-shrink:0">?</div>
+      <div style="flex:1">
+        <div id="profile-modal-name" style="font-size:1.15rem;font-weight:800"></div>
+        <div id="profile-modal-email" style="font-size:.82rem;color:var(--text-muted)"></div>
+        <div id="profile-modal-pts" style="font-size:.85rem;color:var(--orange);font-weight:700;margin-top:2px"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openGoogleSheet()">📊 View Google Sheet</button>
+    </div>
+    <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px">🗓️ My Registered Events</div>
+    <div id="profile-modal-registrations"></div>
+    <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin:18px 0 10px">⚡ Events I Created</div>
+    <div id="profile-modal-created"></div>
   </div>
 </div>
 
@@ -1034,6 +1055,32 @@
 <div class="toast" id="toast"><span id="toast-icon">✅</span><span id="toast-msg">Done!</span></div>
 
 <script>
+/* ══════════════════════════════════════
+   GOOGLE SHEETS CONFIG
+   Paste your Apps Script Web App URL below
+   after deploying Code.gs
+══════════════════════════════════════ */
+const APPS_SCRIPT_URL = ‘https://script.google.com/macros/s/AKfycbxzXe3W52CAm5GdB773yZFC6zxNxH4eyQvpIkneDnjPGCwjEDjSNgZwrbahsfp0f5ub/exec’;
+const GOOGLE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1_H-01H6F8f6s9tPNN9fMtkku0SjQ44ZGhBStU1kD60o/edit';
+
+async function postToSheet(data) {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === 'PASTE_YOUR_WEB_APP_URL_HERE') return;
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+  } catch(e) {
+    console.warn('Google Sheets sync failed:', e);
+  }
+}
+
+function openGoogleSheet() {
+  window.open(GOOGLE_SHEET_URL, '_blank');
+}
+
 /* ══════════════════════════════════════
    DEMO ACCOUNTS
 ══════════════════════════════════════ */
@@ -1054,6 +1101,9 @@ function clearSession()    { try { localStorage.removeItem('st_session'); } catc
    BOOT
 ══════════════════════════════════════ */
 window.addEventListener('DOMContentLoaded', () => {
+  loadEventsData();
+  loadRegistrations();
+  restoreUserCreatedEvents();
   const session = loadSession();
   if (session) {
     showApp(session);
@@ -1106,6 +1156,7 @@ function doLogin() {
   }
   const user = { email, ...acct };
   saveSession(user);
+  postToSheet({ action:'login', email:user.email, name:user.name, pts:user.pts });
   showApp(user);
 }
 
@@ -1138,6 +1189,7 @@ function doSignup() {
   const user = { email, name: fname+' '+lname, firstName: fname, initials, color, pts:'0 pts' };
   ACCOUNTS[email] = { password: pw, ...user };
   saveSession(user);
+  postToSheet({ action:'signup', email:user.email, name:user.name });
   showToast('🎉','Account created! Welcome to the tribe!');
   showApp(user);
 }
@@ -1164,6 +1216,8 @@ function showApp(user) {
 
   // Kick off scroll animations
   setTimeout(observeAll, 100);
+  // Restore registration button states
+  setTimeout(restoreRegistrationButtons, 150);
 }
 
 function doLogout() {
@@ -1316,6 +1370,190 @@ const observer = new IntersectionObserver(entries => {
 function observeAll() {
   document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 }
+
+/* ══════════════════════════════════════
+   EVENTS DATA STORE
+══════════════════════════════════════ */
+let ST_EVENTS = [
+  {id:'evt1',title:'Sunday Morning Football',sport:'football',date:'Sun, 2 Mar 2025 · 7:00 AM',venue:'Koramangala Football Ground, Bangalore',fee:'Free',slots:14,createdBy:'system'},
+  {id:'evt2',title:'Corporate T20 Tournament',sport:'cricket',date:'Sat, 8 Mar 2025 · 8:30 AM',venue:'BBMP Ground, Indiranagar, Bangalore',fee:'Free',slots:20,createdBy:'system'},
+  {id:'evt3',title:'IPL Final Watch Party',sport:'watch-party',date:'Sun, 25 May 2025 · 7:00 PM',venue:'Toit Brewpub, Indiranagar',fee:'₹200',slots:80,createdBy:'system'},
+  {id:'evt4',title:'Weekend Badminton Doubles',sport:'badminton',date:'Sat, 1 Mar 2025 · 6:00 AM',venue:'Smash Badminton Academy, HSR Layout',fee:'Free',slots:12,createdBy:'system'},
+  {id:'evt5',title:'5-a-Side Football League',sport:'football',date:'Every Saturday · 6:00 PM',venue:'FootballPlus, Whitefield, Bangalore',fee:'₹150',slots:10,createdBy:'system'},
+  {id:'evt6',title:'EPL Matchday Screening',sport:'watch-party',date:'Sat, 1 Mar 2025 · 9:00 PM',venue:'The Humming Tree, Indiranagar',fee:'Free',slots:60,createdBy:'system'},
+];
+
+function loadEventsData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('st_events') || '[]');
+    saved.forEach(e => { if (!ST_EVENTS.find(x => x.id === e.id)) ST_EVENTS.push(e); });
+  } catch(e) {}
+}
+function saveEventsData() {
+  try {
+    const userCreated = ST_EVENTS.filter(e => e.createdBy !== 'system');
+    localStorage.setItem('st_events', JSON.stringify(userCreated));
+  } catch(e) {}
+}
+
+/* ══════════════════════════════════════
+   REGISTRATIONS
+══════════════════════════════════════ */
+let ST_REGISTRATIONS = {};
+
+function loadRegistrations() {
+  try { ST_REGISTRATIONS = JSON.parse(localStorage.getItem('st_registrations') || '{}'); } catch(e) {}
+}
+function saveRegistrations() {
+  try { localStorage.setItem('st_registrations', JSON.stringify(ST_REGISTRATIONS)); } catch(e) {}
+}
+function isRegistered(eventId) {
+  const user = loadSession();
+  if (!user) return false;
+  return (ST_REGISTRATIONS[user.email] || []).some(r => r.eventId === eventId);
+}
+
+function registerEvent(eventId, eventTitle, sport, btn) {
+  const user = loadSession();
+  if (!user) { showToast('⚠️','Please log in first!'); return; }
+  if (isRegistered(eventId)) { showToast('ℹ️','You are already registered for this event!'); return; }
+  if (!ST_REGISTRATIONS[user.email]) ST_REGISTRATIONS[user.email] = [];
+  ST_REGISTRATIONS[user.email].push({ eventId, eventTitle, sport, registeredAt: new Date().toLocaleString() });
+  saveRegistrations();
+  postToSheet({ action:'register_event', userEmail:user.email, userName:user.name, eventId, eventTitle, sport });
+  if (btn) {
+    btn.textContent = '✓ Registered';
+    btn.style.background = 'var(--green)';
+    btn.style.boxShadow = 'none';
+    btn.disabled = true;
+  }
+  addPoints(user, 100);
+  showToast('✅', `Registered for ${eventTitle}! +100 pts`);
+}
+
+function addPoints(user, pts) {
+  const cur = parseInt((user.pts || '0 pts').replace(/[^0-9]/g,'')) || 0;
+  user.pts = (cur + pts).toLocaleString() + ' pts';
+  if (ACCOUNTS[user.email]) ACCOUNTS[user.email].pts = user.pts;
+  saveSession(user);
+  document.getElementById('nav-pts').textContent = user.pts;
+}
+
+function restoreRegistrationButtons() {
+  const user = loadSession();
+  if (!user) return;
+  (ST_REGISTRATIONS[user.email] || []).forEach(r => {
+    const btn = document.getElementById('reg-btn-' + r.eventId);
+    if (btn) { btn.textContent = '✓ Registered'; btn.style.background = 'var(--green)'; btn.style.boxShadow = 'none'; btn.disabled = true; }
+  });
+}
+
+/* ══════════════════════════════════════
+   CREATE EVENT
+══════════════════════════════════════ */
+const _sportKeys  = {'⚽ Football':'football','🏏 Cricket':'cricket','🏸 Badminton':'badminton','📺 Watch Party':'watch-party','🏊 Swimming':'swimming'};
+const _sportEmoji = {'football':'⚽','cricket':'🏏','badminton':'🏸','watch-party':'📺','swimming':'🏊'};
+const _sportGrad  = {'football':'linear-gradient(135deg,#1a3a1a,#2d5a27)','cricket':'linear-gradient(135deg,#3a1a00,#7a3d00)','badminton':'linear-gradient(135deg,#001a3a,#003580)','watch-party':'linear-gradient(135deg,#1a0033,#4a0080)','swimming':'linear-gradient(135deg,#001a3a,#004d80)'};
+
+function createEvent() {
+  const name  = document.getElementById('ce-name').value.trim();
+  const sport = document.getElementById('ce-sport').value;
+  const max   = parseInt(document.getElementById('ce-max').value) || 20;
+  const date  = document.getElementById('ce-date').value;
+  const time  = document.getElementById('ce-time').value;
+  const venue = document.getElementById('ce-venue').value.trim();
+  const fee   = document.getElementById('ce-fee').value || '0';
+  if (!name)  { showToast('⚠️','Please enter an event name!'); return; }
+  if (!date)  { showToast('⚠️','Please pick a date!'); return; }
+  if (!venue) { showToast('⚠️','Please enter a venue!'); return; }
+  const user = loadSession();
+  const eventId = 'evt_' + Date.now();
+  const sportKey = _sportKeys[sport] || 'football';
+  const dateObj = new Date(date + 'T' + (time || '09:00'));
+  const dateStr = dateObj.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}) + (time ? ' · ' + dateObj.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : '');
+  const newEvt = { id:eventId, title:name, sport:sportKey, date:dateStr, venue, fee: fee==='0'?'Free':'₹'+fee, slots:max, createdBy: user ? user.email : 'guest', createdAt: new Date().toLocaleString() };
+  ST_EVENTS.push(newEvt);
+  saveEventsData();
+  renderEventCard(newEvt);
+  postToSheet({ action:'create_event', eventId:newEvt.id, title:newEvt.title, sport:newEvt.sport, date:newEvt.date, venue:newEvt.venue, fee:newEvt.fee, slots:newEvt.slots, createdBy:newEvt.createdBy });
+  closeModal('create-event-modal');
+  ['ce-name','ce-max','ce-date','ce-time','ce-venue','ce-fee'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  showToast('🎉', `"${name}" created & listed! +200 pts`);
+  if (user) addPoints(user, 200);
+}
+
+function renderEventCard(evt) {
+  const grid = document.getElementById('events-grid');
+  const grad = _sportGrad[evt.sport] || _sportGrad['football'];
+  const emoji = _sportEmoji[evt.sport] || '🏅';
+  const label = evt.sport.charAt(0).toUpperCase() + evt.sport.slice(1).replace('-',' ');
+  const card = document.createElement('div');
+  card.className = 'event-card fade-in visible';
+  card.dataset.sport = evt.sport;
+  const safeTitle = evt.title.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+  card.innerHTML = `
+    <div class="event-banner" style="background:${grad}">${emoji}<div class="event-sport-tag">${label}</div></div>
+    <div class="event-body">
+      <div class="event-title">${esc(evt.title)}</div>
+      <div class="event-meta">
+        <div class="event-meta-item">📅 ${esc(evt.date)}</div>
+        <div class="event-meta-item">📍 ${esc(evt.venue)}</div>
+        <div class="event-meta-item">🎟️ ${esc(evt.fee)} · Max ${evt.slots} participants</div>
+      </div>
+      <div class="event-footer">
+        <div class="slots">Slots: <strong>${evt.slots}</strong></div>
+        <button class="btn btn-primary btn-sm" id="reg-btn-${evt.id}" onclick="registerEvent('${evt.id}','${safeTitle}','${evt.sport}',this)">Join Now</button>
+      </div>
+    </div>`;
+  grid.appendChild(card);
+}
+
+function restoreUserCreatedEvents() {
+  const userCreated = ST_EVENTS.filter(e => e.createdBy !== 'system');
+  userCreated.forEach(e => renderEventCard(e));
+}
+
+/* ══════════════════════════════════════
+   PROFILE MODAL
+══════════════════════════════════════ */
+function openProfileModal() {
+  const user = loadSession();
+  if (!user) return;
+  const regs = ST_REGISTRATIONS[user.email] || [];
+  const myCreated = ST_EVENTS.filter(e => e.createdBy === user.email);
+  const regsHtml = regs.length === 0
+    ? '<p style="color:var(--text-muted);font-size:.85rem;padding:8px 0">No registrations yet — browse events above and join some!</p>'
+    : regs.map(r => `<div style="background:var(--bg-card2);border-radius:9px;padding:11px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:1.3rem">${_sportEmoji[r.sport]||'🏅'}</span>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:.88rem">${esc(r.eventTitle)}</div>
+          <div style="font-size:.73rem;color:var(--text-muted)">Registered: ${r.registeredAt}</div>
+        </div>
+        <span style="background:rgba(46,160,67,.15);color:var(--green);font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:20px;flex-shrink:0">✓ Confirmed</span>
+      </div>`).join('');
+  const createdHtml = myCreated.length === 0
+    ? '<p style="color:var(--text-muted);font-size:.85rem;padding:8px 0">No events created yet — click "+ Create Event" to make one!</p>'
+    : myCreated.map(e => `<div style="background:var(--bg-card2);border-radius:9px;padding:11px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:1.3rem">${_sportEmoji[e.sport]||'🏅'}</span>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:.88rem">${esc(e.title)}</div>
+          <div style="font-size:.73rem;color:var(--text-muted)">📅 ${esc(e.date)} · 📍 ${esc(e.venue)}</div>
+          <div style="font-size:.7rem;color:var(--text-muted)">Created: ${e.createdAt||''}</div>
+        </div>
+        <span style="background:rgba(255,107,53,.12);color:var(--orange);font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:20px;flex-shrink:0">Your Event</span>
+      </div>`).join('');
+  const av = document.getElementById('profile-modal-av');
+  av.textContent = user.initials;
+  av.style.background = user.color || 'var(--gradient)';
+  document.getElementById('profile-modal-name').textContent = user.name;
+  document.getElementById('profile-modal-email').textContent = user.email;
+  document.getElementById('profile-modal-pts').textContent = '🏅 ' + user.pts;
+  document.getElementById('profile-modal-registrations').innerHTML = regsHtml;
+  document.getElementById('profile-modal-created').innerHTML = createdHtml;
+  openModal('profile-modal');
+}
+
+/* openGoogleSheet is defined near the top with APPS_SCRIPT_URL */
 </script>
 </body>
 </html>
