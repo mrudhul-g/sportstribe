@@ -1060,11 +1060,11 @@
    Paste your Apps Script Web App URL below
    after deploying Code.gs
 ══════════════════════════════════════ */
-const APPS_SCRIPT_URL = ‘https://script.google.com/macros/s/AKfycbxzXe3W52CAm5GdB773yZFC6zxNxH4eyQvpIkneDnjPGCwjEDjSNgZwrbahsfp0f5ub/exec’;
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxzXe3W52CAm5GdB773yZFC6zxNxH4eyQvpIkneDnjPGCwjEDjSNgZwrbahsfp0f5ub/exec';
 const GOOGLE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1_H-01H6F8f6s9tPNN9fMtkku0SjQ44ZGhBStU1kD60o/edit';
 
 async function postToSheet(data) {
-  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === 'PASTE_YOUR_WEB_APP_URL_HERE') return;
+  if (!APPS_SCRIPT_URL) return;
   try {
     await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
