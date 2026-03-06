@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SportsTribe – Play. Network. Belong.</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0D1117; color: #E6EDF3;
+      line-height: 1.6; overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; font-family: inherit; }
+
+    :root {
+      --orange: #FF6B35; --orange-dark: #E03131;
+      --green: #2EA043; --blue: #1F6FEB;
+      --bg: #0D1117; --bg-card: #161B22; --bg-card2: #1C2430;
+      --border: #30363D; --text: #E6EDF3; --text-muted: #8B949E;
+      --gradient: linear-gradient(135deg, #FF6B35 0%, #E03131 100%);
+    }
+
+    /* ── UTILITY ── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section-label {
+      display: inline-block; background: rgba(255,107,53,0.15); color: var(--orange);
+      font-size: .75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 20px; margin-bottom: 12px;
+    }
+    .section-title { font-size: clamp(1.8rem,4vw,2.6rem); font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+    .section-sub { color: var(--text-muted); font-size: 1.05rem; max-width: 580px; margin-bottom: 48px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px; border-radius: 8px; font-size: .95rem; font-weight: 600;
+      transition: all .2s ease;
+    }
+    .btn-primary { background: var(--gradient); color: #fff; box-shadow: 0 4px 20px rgba(255,107,53,.35); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(255,107,53,.5); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--orange); color: var(--orange); background: rgba(255,107,53,.06); }
+    .btn-sm { padding: 8px 16px; font-size: .85rem; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: transform .2s, box-shadow .2s; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+    .fade-in { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ══════════════════════════════════════════════════════
+       AUTH SCREEN
+    ══════════════════════════════════════════════════════ */
+    #auth-screen {
+      position: fixed; inset: 0; z-index: 2000;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      overflow-y: auto; padding: 24px;
+    }
+    #auth-screen.hidden { display: none; }
+
+    .auth-wrap {
+      display: grid; grid-template-columns: 1fr 1fr;
+      width: 100%; max-width: 960px; min-height: 560px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px;
+      overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,.6);
+    }
+    /* Left panel – brand */
+    .auth-brand {
+      background: linear-gradient(150deg,#1a0a00 0%,#3d1200 50%,#0d1117 100%);
+      padding: 48px 40px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .auth-brand::before {
+      content: ''; position: absolute; width: 400px; height: 400px; border-radius: 50%;
+      background: rgba(255,107,53,.15); filter: blur(80px); top: -100px; left: -100px;
+    }
+    .auth-logo { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: 800; position: relative; }
+    .auth-logo-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .auth-logo span { color: var(--orange); }
+    .auth-headline { position: relative; }
+    .auth-headline h2 { font-size: 2rem; font-weight: 900; line-height: 1.2; margin-bottom: 16px; }
+    .auth-headline h2 em { font-style: normal; color: var(--orange); }
+    .auth-headline p { color: var(--text-muted); font-size: .92rem; line-height: 1.7; margin-bottom: 28px; }
+    .auth-pillars { display: flex; flex-direction: column; gap: 12px; position: relative; }
+    .auth-pillar {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
+      border-radius: 10px; padding: 10px 14px;
+    }
+    .auth-pillar-icon { font-size: 1.3rem; }
+    .auth-pillar-text { font-size: .82rem; font-weight: 600; }
+    .auth-pillar-sub { font-size: .72rem; color: var(--text-muted); }
+
+    /* Demo credentials box */
+    .demo-box {
+      background: rgba(255,107,53,.1); border: 1px solid rgba(255,107,53,.3);
+      border-radius: 10px; padding: 14px 16px; position: relative; margin-top: 8px;
+    }
+    .demo-box-title { font-size: .72rem; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .demo-account {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer;
+      padding: 6px 8px; border-radius: 8px; transition: background .15s;
+    }
+    .demo-account:last-child { margin-bottom: 0; }
+    .demo-account:hover { background: rgba(255,107,53,.15); }
+    .demo-av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .65rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .demo-name { font-size: .78rem; font-weight: 600; }
+    .demo-creds { font-size: .68rem; color: var(--text-muted); }
+    .demo-arrow { margin-left: auto; color: var(--orange); font-size: .8rem; }
+
+    /* Right panel – form */
+    .auth-form-panel { padding: 48px 40px; display: flex; flex-direction: column; }
+    .auth-tabs { display: flex; gap: 0; margin-bottom: 32px; background: var(--bg); border-radius: 10px; padding: 4px; }
+    .auth-tab {
+      flex: 1; padding: 10px; border-radius: 8px; font-size: .9rem; font-weight: 600;
+      color: var(--text-muted); background: transparent; transition: all .2s;
+    }
+    .auth-tab.active { background: var(--gradient); color: #fff; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: .82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .form-input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 11px 14px; color: var(--text); font-size: .9rem;
+      outline: none; transition: border-color .2s, box-shadow .2s; font-family: inherit;
+    }
+    .form-input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255,107,53,.15); }
+    .form-input.error { border-color: #E03131; }
+    .form-error { font-size: .78rem; color: #E03131; margin-top: 4px; display: none; }
+    .form-error.show { display: block; }
+    .password-wrap { position: relative; }
+    .toggle-pw { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; color: var(--text-muted); font-size: .85rem; padding: 4px; }
+    .toggle-pw:hover { color: var(--text); }
+    .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .auth-divider span { font-size: .8rem; color: var(--text-muted); }
+    .sso-btns { display: flex; gap: 10px; }
+    .sso-btn {
+      flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: .85rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all .2s;
+    }
+    .sso-btn:hover { border-color: var(--orange); background: rgba(255,107,53,.06); }
+    .auth-switch { text-align: center; margin-top: 20px; font-size: .85rem; color: var(--text-muted); }
+    .auth-switch a { color: var(--orange); font-weight: 600; cursor: pointer; }
+    .auth-switch a:hover { text-decoration: underline; }
+    .sport-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .sport-pill {
+      padding: 6px 12px; border-radius: 20px; font-size: .8rem; font-weight: 600;
+      background: var(--bg); border: 1px solid var(--border); color: var(--text-muted);
+      transition: all .2s;
+    }
+    .sport-pill.picked { background: rgba(255,107,53,.15); border-color: var(--orange); color: var(--orange); }
+    .forgot-link { float: right; font-size: .8rem; color: var(--orange); cursor: pointer; }
+    .forgot-link:hover { text-decoration: underline; }
+    .auth-alert {
+      background: rgba(224,49,49,.12); border: 1px solid rgba(224,49,49,.35);
+      border-radius: 8px; padding: 10px 14px; font-size: .85rem; color: #ff6b6b;
+      margin-bottom: 16px; display: none;
+    }
+    .auth-alert.show { display: block; }
+    @media (max-width: 700px) {
+      .auth-wrap { grid-template-columns: 1fr; }
+      .auth-brand { display: none; }
+      .auth-form-panel { padding: 32px 24px; }
+    }
+
+    /* ── NAVBAR ── */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 14px 0; background: rgba(13,17,23,.92); backdrop-filter: blur(16px);
+      border-bottom: 1px solid transparent; transition: border-color .3s;
+    }
+    #navbar.scrolled { border-color: var(--border); }
+    #navbar .inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 800; }
+    .logo-icon { width: 34px; height: 34px; border-radius: 8px; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .logo span { color: var(--orange); }
+    .nav-links { display: flex; align-items: center; gap: 28px; list-style: none; }
+    .nav-links a { color: var(--text-muted); font-size: .88rem; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-ctas { display: flex; align-items: center; gap: 12px; position: relative; }
+    .nav-toggle { display: none; background: none; border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 6px; font-size: 1.1rem; }
+
+    /* User avatar menu */
+    .user-menu-btn {
+      display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 30px;
+      cursor: pointer; transition: border-color .2s;
+    }
+    .user-menu-btn:hover { border-color: var(--orange); }
+    .user-av {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72rem; font-weight: 700; color: #fff;
+    }
+    .user-name { font-size: .85rem; font-weight: 600; }
+    .user-dropdown {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 6px; min-width: 200px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.5);
+      opacity: 0; pointer-events: none; transform: translateY(-8px);
+      transition: all .2s; z-index: 200;
+    }
+    .user-dropdown.open { opacity: 1; pointer-events: all; transform: translateY(0); }
+    .dropdown-header { padding: 10px 12px 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+    .dropdown-header .d-name { font-weight: 700; font-size: .9rem; }
+    .dropdown-header .d-email { font-size: .75rem; color: var(--text-muted); }
+    .dropdown-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 8px; font-size: .88rem; font-weight: 500;
+      color: var(--text-muted); width: 100%; background: none; text-align: left;
+      transition: all .2s;
+    }
+    .dropdown-item:hover { background: rgba(255,255,255,.05); color: var(--text); }
+    .dropdown-item.logout { color: #ff6b6b; }
+    .dropdown-item.logout:hover { background: rgba(224,49,49,.1); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+    .user-pts { font-size: .72rem; background: rgba(255,107,53,.12); color: var(--orange); padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+
+    /* Mobile nav */
+    .mobile-menu {
+      position: fixed; top: 62px; left: 0; right: 0; z-index: 99;
+      background: rgba(13,17,23,.97); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border); padding: 16px 24px;
+      display: flex; flex-direction: column; gap: 12px;
+      transform: translateY(-100%); opacity: 0; pointer-events: none; transition: all .3s;
+    }
+    .mobile-menu.open { transform: translateY(0); opacity: 1; pointer-events: all; }
+    .mobile-menu a { color: var(--text-muted); font-size: .95rem; padding: 6px 0; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh; display: flex; align-items: center;
+      padding: 120px 0 80px; position: relative; overflow: hidden;
+    }
+    .hero-blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .18; pointer-events: none; }
+    .blob-1 { width: 600px; height: 600px; background: var(--orange); top: -200px; right: -100px; }
+    .blob-2 { width: 400px; height: 400px; background: var(--blue); bottom: 0; left: -100px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; position: relative; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,107,53,.12); border: 1px solid rgba(255,107,53,.3);
+      color: var(--orange); font-size: .82rem; font-weight: 600;
+      padding: 6px 14px; border-radius: 20px; margin-bottom: 24px;
+    }
+    .hero-tag::before { content: '●'; font-size: .5rem; animation: blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+    .hero-title { font-size: clamp(2.4rem,6vw,3.8rem); font-weight: 900; line-height: 1.1; margin-bottom: 20px; }
+    .hero-title .grad { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-desc { color: var(--text-muted); font-size: 1.05rem; max-width: 480px; margin-bottom: 32px; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
+    .hero-stats { display: flex; gap: 32px; padding-top: 28px; border-top: 1px solid var(--border); }
+    .stat-num { font-size: 1.7rem; font-weight: 800; color: var(--orange); }
+    .stat-label { font-size: .78rem; color: var(--text-muted); }
+
+    /* Phone mockup */
+    .phone-frame { width: 268px; margin: 0 auto; background: #1C2430; border-radius: 32px; border: 2px solid #2D3748; padding: 10px; box-shadow: 0 40px 80px rgba(0,0,0,.6), 0 0 0 1px #30363D; }
+    .phone-screen { background: #0D1117; border-radius: 24px; overflow: hidden; }
+    .phone-status { background: #161B22; padding: 7px 20px 3px; font-size: .6rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+    .app-header { background: #161B22; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .app-logo { font-weight: 800; font-size: .9rem; color: var(--orange); }
+    .notif-dot { width: 7px; height: 7px; background: var(--orange); border-radius: 50%; }
+    .app-section { padding: 10px 14px; }
+    .app-section-title { font-size: .6rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 7px; }
+    .event-mini { background: #1C2430; border-radius: 9px; padding: 9px; margin-bottom: 7px; display: flex; align-items: center; gap: 9px; }
+    .event-icon { font-size: 1.2rem; width: 32px; text-align: center; }
+    .event-mini-name { font-size: .67rem; font-weight: 600; margin-bottom: 2px; }
+    .event-mini-meta { font-size: .58rem; color: var(--text-muted); }
+    .profile-row { display: flex; gap: 7px; padding: 8px 14px; flex-wrap: wrap; }
+    .profile-chip { background: #1C2430; border-radius: 20px; padding: 5px 9px; display: flex; align-items: center; gap: 5px; font-size: .58rem; }
+    .avatar-sm { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .58rem; font-weight: 700; color: #fff; }
+    .app-nav { background: #161B22; padding: 7px 10px; display: flex; justify-content: space-around; border-top: 1px solid #30363D; }
+    .nav-item { text-align: center; font-size: .57rem; color: var(--text-muted); }
+    .nav-item.active { color: var(--orange); }
+    .nav-icon { font-size: .9rem; margin-bottom: 1px; }
+    .floating-card { position: absolute; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: .75rem; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+    .fc-1 { top: 15%; right: -55px; }
+    .fc-2 { bottom: 15%; left: -55px; }
+    .fc-val { font-weight: 800; font-size: 1.05rem; color: var(--orange); }
+    .fc-label { color: var(--text-muted); font-size: .62rem; }
+
+    /* ── FEATURES ── */
+    #features { padding: 96px 0; }
+    .features-header { text-align: center; margin-bottom: 56px; }
+    .features-header .section-sub { margin: 0 auto; }
+    .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+    .feature-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; transition: all .3s; }
+    .feature-card:hover { border-color: var(--orange); box-shadow: 0 0 0 1px rgba(255,107,53,.3),0 16px 48px rgba(255,107,53,.1); transform: translateY(-4px); }
+    .feature-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 18px; }
+    .fi-orange { background: rgba(255,107,53,.15); }
+    .fi-blue   { background: rgba(31,111,235,.15); }
+    .fi-green  { background: rgba(46,160,67,.15); }
+    .feature-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .feature-desc { color: var(--text-muted); font-size: .88rem; line-height: 1.6; margin-bottom: 18px; }
+    .feature-list { list-style: none; }
+    .feature-list li { color: var(--text-muted); font-size: .82rem; padding: 3px 0; display: flex; align-items: center; gap: 7px; }
+    .feature-list li::before { content: '✓'; color: var(--orange); font-weight: 700; flex-shrink: 0; }
+
+    /* ── EVENTS ── */
+    #events { padding: 96px 0; background: rgba(255,255,255,.02); }
+    .events-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 16px; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .filter-btn { padding: 7px 15px; border-radius: 20px; font-size: .82rem; font-weight: 600; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); transition: all .2s; }
+    .filter-btn:hover, .filter-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .events-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+    .event-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: all .2s; }
+    .event-card:hover { transform: translateY(-4px); border-color: var(--orange); }
+    .event-banner { height: 90px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; position: relative; }
+    .event-sport-tag { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,.6); backdrop-filter: blur(8px); color: #fff; font-size: .68rem; font-weight: 600; padding: 2px 9px; border-radius: 20px; }
+    .event-body { padding: 14px; }
+    .event-title { font-size: .9rem; font-weight: 700; margin-bottom: 7px; }
+    .event-meta { display: flex; flex-direction: column; gap: 3px; margin-bottom: 12px; }
+    .event-meta-item { display: flex; align-items: center; gap: 5px; font-size: .77rem; color: var(--text-muted); }
+    .event-footer { display: flex; align-items: center; justify-content: space-between; }
+    .slots { font-size: .77rem; color: var(--text-muted); }
+    .slots strong { color: var(--green); }
+
+    /* ── COMMUNITY ── */
+    #community { padding: 96px 0; }
+    .community-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: start; }
+    .fan-groups { display: flex; flex-direction: column; gap: 12px; }
+    .fan-group { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all .2s; }
+    .fan-group:hover, .fan-group.active { border-color: var(--orange); background: rgba(255,107,53,.05); }
+    .fan-group-icon { font-size: 1.7rem; width: 46px; height: 46px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: var(--bg-card2); }
+    .fan-group-name { font-weight: 700; font-size: .9rem; }
+    .fan-group-meta { font-size: .77rem; color: var(--text-muted); }
+    .fan-group-joined { margin-left: auto; font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 20px; background: rgba(46,160,67,.15); color: var(--green); }
+    .discussion-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .panel-header { padding: 14px 18px; background: var(--bg-card2); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 9px; }
+    .panel-title { font-weight: 700; }
+    .panel-member-count { margin-left: auto; font-size: .77rem; color: var(--text-muted); }
+    .messages { padding: 14px; display: flex; flex-direction: column; gap: 11px; max-height: 280px; overflow-y: auto; }
+    .message { display: flex; gap: 9px; }
+    .msg-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .7rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .msg-bubble { background: var(--bg-card2); border-radius: 0 9px 9px 9px; padding: 7px 11px; font-size: .83rem; }
+    .msg-name { font-weight: 600; font-size: .72rem; color: var(--text-muted); margin-bottom: 2px; }
+    .poll-box { margin: 0 14px 14px; background: var(--bg-card2); border-radius: 9px; padding: 13px; }
+    .poll-q { font-size: .83rem; font-weight: 600; margin-bottom: 9px; }
+    .poll-option { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; font-size: .78rem; cursor: pointer; }
+    .poll-bar-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
+    .poll-bar { height: 100%; background: var(--gradient); border-radius: 4px; transition: width .5s; }
+    .poll-pct { width: 30px; text-align: right; color: var(--text-muted); font-size: .72rem; }
+    .msg-input-row { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; gap: 7px; }
+    .msg-input { flex: 1; background: var(--bg-card2); border: 1px solid var(--border); border-radius: 7px; padding: 7px 11px; color: var(--text); font-size: .83rem; outline: none; }
+    .msg-input:focus { border-color: var(--orange); }
+
+    /* ── NETWORKING ── */
+    #networking { padding: 96px 0; background: rgba(255,255,255,.02); }
+    .tab-group { display: flex; gap: 7px; margin-bottom: 24px; flex-wrap: wrap; }
+    .tab-btn { padding: 7px 16px; border-radius: 20px; font-size: .82rem; font-weight: 600; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); transition: all .2s; }
+    .tab-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .network-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+    .profile-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; text-align: center; transition: all .2s; }
+    .profile-card:hover { border-color: var(--orange); transform: translateY(-4px); }
+    .profile-avatar { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 11px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; color: #fff; border: 3px solid var(--border); }
+    .profile-name { font-weight: 700; font-size: .95rem; margin-bottom: 3px; }
+    .profile-job { font-size: .8rem; color: var(--text-muted); margin-bottom: 9px; }
+    .profile-sports { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; margin-bottom: 11px; }
+    .sport-chip { background: rgba(255,107,53,.1); color: var(--orange); font-size: .7rem; font-weight: 600; padding: 2px 7px; border-radius: 9px; }
+    .mutual { font-size: .75rem; color: var(--text-muted); margin-bottom: 12px; }
+    .ai-badge { display: inline-flex; align-items: center; gap: 3px; background: rgba(31,111,235,.12); color: var(--blue); font-size: .68rem; font-weight: 600; padding: 2px 7px; border-radius: 9px; margin-bottom: 11px; }
+
+    /* ── LEADERBOARD ── */
+    #leaderboard { padding: 96px 0; }
+    .leaderboard-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; align-items: start; }
+    .lb-table { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .lb-header { background: var(--bg-card2); padding: 14px 18px; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--border); }
+    .lb-row { display: flex; align-items: center; gap: 13px; padding: 13px 18px; border-bottom: 1px solid var(--border); transition: background .15s; }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row:hover { background: rgba(255,107,53,.04); }
+    .lb-row.me { background: rgba(255,107,53,.08); }
+    .lb-rank { width: 26px; text-align: center; font-weight: 800; font-size: .88rem; }
+    .rank-gold{color:#F4C430} .rank-silver{color:#C0C0C0} .rank-bronze{color:#CD7F32}
+    .lb-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .82rem; color: #fff; flex-shrink: 0; }
+    .lb-info { flex: 1; }
+    .lb-name { font-weight: 600; font-size: .88rem; }
+    .lb-loc { font-size: .72rem; color: var(--text-muted); }
+    .lb-points { font-weight: 800; color: var(--orange); font-size: .95rem; }
+    .lb-pts-label { font-size: .62rem; color: var(--text-muted); }
+    .badges-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+    .badges-panel h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 18px; }
+    .badges-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .badge-item { text-align: center; padding: 14px 6px; background: var(--bg-card2); border-radius: 11px; border: 1px solid var(--border); }
+    .badge-icon { font-size: 1.6rem; margin-bottom: 5px; }
+    .badge-name { font-size: .7rem; font-weight: 600; margin-bottom: 1px; }
+    .badge-desc { font-size: .62rem; color: var(--text-muted); }
+    .badge-item.locked { opacity: .4; filter: grayscale(1); }
+    .progress-bar { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; margin-bottom: 10px; }
+    .progress-fill { height: 100%; background: var(--gradient); border-radius: 4px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: .8rem; margin-bottom: 5px; }
+
+    /* ── PRICING ── */
+    #pricing { padding: 96px 0; background: rgba(255,255,255,.02); }
+    .pricing-header { text-align: center; margin-bottom: 48px; }
+    .pricing-header .section-sub { margin: 0 auto; }
+    .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 780px; margin: 0 auto; }
+    .price-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 32px; position: relative; }
+    .price-card.featured { border-color: var(--orange); box-shadow: 0 0 0 1px rgba(255,107,53,.3),0 24px 64px rgba(255,107,53,.12); }
+    .popular-ribbon { position: absolute; top: -1px; right: 22px; background: var(--gradient); color: #fff; font-size: .7rem; font-weight: 700; padding: 3px 13px; border-radius: 0 0 9px 9px; }
+    .plan-name { font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 7px; }
+    .plan-price { font-size: 2.3rem; font-weight: 900; margin-bottom: 3px; }
+    .plan-price span { font-size: .95rem; font-weight: 400; color: var(--text-muted); }
+    .plan-desc { font-size: .83rem; color: var(--text-muted); margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
+    .plan-features { list-style: none; margin-bottom: 26px; display: flex; flex-direction: column; gap: 9px; }
+    .plan-features li { display: flex; align-items: center; gap: 9px; font-size: .85rem; }
+    .plan-features li .check { color: var(--green); font-weight: 700; }
+    .plan-features li .cross { color: var(--text-muted); }
+
+    /* ── CTA BANNER ── */
+    #cta { padding: 96px 0; }
+    .cta-box { background: linear-gradient(135deg,#FF6B35 0%,#E03131 60%,#1F6FEB 100%); border-radius: 22px; padding: 64px; text-align: center; position: relative; overflow: hidden; }
+    .cta-title { font-size: clamp(1.7rem,4vw,2.6rem); font-weight: 900; color: #fff; margin-bottom: 14px; }
+    .cta-sub { color: rgba(255,255,255,.85); font-size: 1rem; max-width: 480px; margin: 0 auto 30px; }
+    .cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-white { background: #fff; color: #E03131; font-weight: 700; }
+    .btn-white:hover { background: rgba(255,255,255,.9); transform: translateY(-2px); }
+    .btn-outline-white { border: 2px solid rgba(255,255,255,.6); color: #fff; background: transparent; font-weight: 600; }
+    .btn-outline-white:hover { border-color: #fff; background: rgba(255,255,255,.1); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 56px 0 28px; }
+    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+    .footer-brand p { color: var(--text-muted); font-size: .85rem; line-height: 1.7; margin: 10px 0 18px; }
+    .social-links { display: flex; gap: 8px; }
+    .social-link { width: 34px; height: 34px; border-radius: 7px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: .85rem; transition: all .2s; }
+    .social-link:hover { border-color: var(--orange); background: rgba(255,107,53,.1); }
+    .footer-col h4 { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 14px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .footer-col li a { color: var(--text-muted); font-size: .85rem; transition: color .2s; }
+    .footer-col li a:hover { color: var(--orange); }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 28px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+    .footer-bottom p { color: var(--text-muted); font-size: .8rem; }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 28px; right: 28px; z-index: 9999; background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px; padding: 13px 18px; display: flex; align-items: center; gap: 11px; font-size: .86rem; font-weight: 600; box-shadow: 0 8px 32px rgba(0,0,0,.4); transform: translateY(80px); opacity: 0; transition: all .3s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── MODAL (generic) ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 999; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+    .modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 32px; max-width: 440px; width: 90%; transform: translateY(20px); transition: transform .3s; position: relative; }
+    .modal-overlay.active .modal { transform: translateY(0); }
+    .modal-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 5px; }
+    .modal-sub { color: var(--text-muted); font-size: .88rem; margin-bottom: 22px; }
+    .modal-close { position: absolute; top: 14px; right: 18px; background: none; color: var(--text-muted); font-size: 1.3rem; }
+    .modal-close:hover { color: var(--text); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1000px) {
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .events-grid { grid-template-columns: repeat(2,1fr); }
+      .community-grid { grid-template-columns: 1fr; }
+      .network-grid { grid-template-columns: repeat(2,1fr); }
+      .leaderboard-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; max-width: 440px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+      .nav-toggle { display: flex; }
+    }
+    @media (max-width: 600px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .events-grid { grid-template-columns: 1fr; }
+      .network-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .cta-box { padding: 36px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     AUTH SCREEN  (shown until logged in)
+══════════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-wrap">
+
+    <!-- Left brand panel -->
+    <div class="auth-brand">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">⚡</div>
+        Sports<span>Tribe</span>
+      </div>
+      <div class="auth-headline">
+        <h2>Play. Network.<br><em>Belong.</em></h2>
+        <p>India's all-in-one platform for sports activities, professional networking, and fan engagement.</p>
+        <div class="auth-pillars">
+          <div class="auth-pillar"><div class="auth-pillar-icon">⚽</div><div><div class="auth-pillar-text">Sports Events</div><div class="auth-pillar-sub">Find & join local games</div></div></div>
+          <div class="auth-pillar"><div class="auth-pillar-icon">🤝</div><div><div class="auth-pillar-text">Pro Networking</div><div class="auth-pillar-sub">AI-matched connections</div></div></div>
+          <div class="auth-pillar"><div class="auth-pillar-icon">🏆</div><div><div class="auth-pillar-text">Fan Communities</div><div class="auth-pillar-sub">IPL, EPL & more</div></div></div>
+        </div>
+      </div>
+      <!-- Demo credentials -->
+      <div class="demo-box">
+        <div class="demo-box-title">🚀 Try a demo account — click to auto-fill</div>
+        <div class="demo-account" onclick="fillDemo('rahul@sportstribe.com','Tribe@2025')">
+          <div class="demo-av" style="background:#FF6B35">RS</div>
+          <div><div class="demo-name">Rahul Sharma</div><div class="demo-creds">rahul@sportstribe.com · Tribe@2025</div></div>
+          <div class="demo-arrow">→</div>
+        </div>
+        <div class="demo-account" onclick="fillDemo('anjana@sportstribe.com','Tribe@2025')">
+          <div class="demo-av" style="background:#1F6FEB">AE</div>
+          <div><div class="demo-name">Anjana Ellath</div><div class="demo-creds">anjana@sportstribe.com · Tribe@2025</div></div>
+          <div class="demo-arrow">→</div>
+        </div>
+        <div class="demo-account" onclick="fillDemo('demo@sportstribe.com','demo1234')">
+          <div class="demo-av" style="background:#2EA043">DU</div>
+          <div><div class="demo-name">Demo User</div><div class="demo-creds">demo@sportstribe.com · demo1234</div></div>
+          <div class="demo-arrow">→</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="auth-form-panel">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Log In</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Login form -->
+      <div id="login-form">
+        <div class="auth-alert" id="login-alert"></div>
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input class="form-input" type="email" id="login-email" placeholder="you@example.com" autocomplete="email">
+          <div class="form-error" id="login-email-err">Please enter a valid email.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            Password
+            <span class="forgot-link" onclick="showToast('📧','Reset link sent! Check your email.')">Forgot password?</span>
+          </label>
+          <div class="password-wrap">
+            <input class="form-input" type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+            <button class="toggle-pw" onclick="togglePw('login-password', this)">👁</button>
+          </div>
+          <div class="form-error" id="login-pw-err">Incorrect password. Try again.</div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:12px" onclick="doLogin()">
+          Log In to SportsTribe
+        </button>
+        <div class="auth-divider"><span>or continue with</span></div>
+        <div class="sso-btns">
+          <button class="sso-btn" onclick="doSSOLogin('Google')">🔵 Google</button>
+          <button class="sso-btn" onclick="doSSOLogin('LinkedIn')">🔷 LinkedIn</button>
+        </div>
+        <div class="auth-switch">Don't have an account? <a onclick="switchAuthTab('signup')">Sign up free →</a></div>
+      </div>
+
+      <!-- Signup form -->
+      <div id="signup-form" style="display:none">
+        <div class="auth-alert" id="signup-alert"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label class="form-label">First name</label>
+            <input class="form-input" type="text" id="su-fname" placeholder="Rahul" autocomplete="given-name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last name</label>
+            <input class="form-input" type="text" id="su-lname" placeholder="Sharma" autocomplete="family-name">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input class="form-input" type="email" id="su-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="password-wrap">
+            <input class="form-input" type="password" id="su-pw" placeholder="Min 8 characters" autocomplete="new-password">
+            <button class="toggle-pw" onclick="togglePw('su-pw',this)">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Favourite sports</label>
+          <div class="sport-picker">
+            <div class="sport-pill" onclick="this.classList.toggle('picked')">⚽ Football</div>
+            <div class="sport-pill" onclick="this.classList.toggle('picked')">🏏 Cricket</div>
+            <div class="sport-pill" onclick="this.classList.toggle('picked')">🏸 Badminton</div>
+            <div class="sport-pill" onclick="this.classList.toggle('picked')">🏊 Swimming</div>
+            <div class="sport-pill" onclick="this.classList.toggle('picked')">🏃 Running</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:12px" onclick="doSignup()">
+          Create Free Account 🚀
+        </button>
+        <div class="auth-divider"><span>or sign up with</span></div>
+        <div class="sso-btns">
+          <button class="sso-btn" onclick="doSSOLogin('Google')">🔵 Google</button>
+          <button class="sso-btn" onclick="doSSOLogin('LinkedIn')">🔷 LinkedIn</button>
+        </div>
+        <div class="auth-switch">Already have an account? <a onclick="switchAuthTab('login')">Log in →</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP  (hidden until logged in)
+══════════════════════════════════════════ -->
+<div id="app-content" style="display:none">
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="container">
+    <div class="inner">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        Sports<span>Tribe</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#community">Community</a></li>
+        <li><a href="#networking">Network</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+      </ul>
+      <div class="nav-ctas">
+        <!-- User avatar + dropdown (shown when logged in) -->
+        <div style="position:relative" id="user-menu-wrap">
+          <div class="user-menu-btn" onclick="toggleDropdown()">
+            <div class="user-av" id="nav-avatar" style="background:#FF6B35">RS</div>
+            <span class="user-name" id="nav-name">Rahul</span>
+            <span class="user-pts" id="nav-pts">1,640 pts</span>
+            <span style="font-size:.7rem;color:var(--text-muted)">▾</span>
+          </div>
+          <div class="user-dropdown" id="user-dropdown">
+            <div class="dropdown-header">
+              <div class="d-name" id="dd-fullname">Rahul Sharma</div>
+              <div class="d-email" id="dd-email">rahul@sportstribe.com</div>
+            </div>
+            <button class="dropdown-item" onclick="showToast('👤','Opening profile...')">👤 My Profile</button>
+            <button class="dropdown-item" onclick="showToast('⚙️','Opening settings...')">⚙️ Settings</button>
+            <button class="dropdown-item" onclick="document.getElementById('leaderboard').scrollIntoView({behavior:'smooth'});closeDropdown()">🏆 Leaderboard</button>
+            <button class="dropdown-item" onclick="showToast('💳','Opening subscription...')">💳 Subscription</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item logout" onclick="doLogout()">🚪 Log Out</button>
+          </div>
+        </div>
+        <button class="nav-toggle" id="nav-toggle" onclick="toggleMobileMenu()">☰</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#features" onclick="closeMobileMenu()">Features</a>
+  <a href="#events" onclick="closeMobileMenu()">Events</a>
+  <a href="#community" onclick="closeMobileMenu()">Community</a>
+  <a href="#networking" onclick="closeMobileMenu()">Network</a>
+  <a href="#pricing" onclick="closeMobileMenu()">Pricing</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-blob blob-1"></div>
+  <div class="hero-blob blob-2"></div>
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-tag">Welcome back, <span id="hero-name">Rahul</span>! 👋</div>
+        <h1 class="hero-title">Play. Network.<br><span class="grad">Belong.</span></h1>
+        <p class="hero-desc">SportsTribe merges sports activities, professional networking & fan engagement. Connect with like-minded professionals over IPL watch parties, local matches, and corporate tournaments.</p>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="document.getElementById('events').scrollIntoView({behavior:'smooth'})">🗓️ Find Events Near You</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('networking').scrollIntoView({behavior:'smooth'})">Connect with Pros →</button>
+        </div>
+        <div class="hero-stats">
+          <div><div class="stat-num">5M+</div><div class="stat-label">Target Users by 2028</div></div>
+          <div><div class="stat-num">50+</div><div class="stat-label">Cities Covered</div></div>
+          <div><div class="stat-num">3</div><div class="stat-label">Core Pillars</div></div>
+        </div>
+      </div>
+      <div style="position:relative">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-status"><span>9:41</span><span>🔋 87%</span></div>
+            <div class="app-header"><div class="app-logo">⚡ SportsTribe</div><div class="notif-dot"></div></div>
+            <div class="app-section">
+              <div class="app-section-title">Upcoming Events</div>
+              <div class="event-mini"><div class="event-icon">⚽</div><div><div class="event-mini-name">Sunday Football</div><div class="event-mini-meta">📍 Koramangala · 7 AM</div></div><button class="btn btn-primary btn-sm" style="margin-left:auto;padding:3px 9px;font-size:.6rem" onclick="showToast('✅','Joined!')">Join</button></div>
+              <div class="event-mini"><div class="event-icon">🏏</div><div><div class="event-mini-name">IPL Watch Party</div><div class="event-mini-meta">📍 Indiranagar · 7 PM</div></div><button class="btn btn-primary btn-sm" style="margin-left:auto;padding:3px 9px;font-size:.6rem" onclick="showToast('✅','RSVP!')">RSVP</button></div>
+            </div>
+            <div class="profile-row"><div class="profile-chip"><div class="avatar-sm" style="background:#FF6B35">RS</div><span>Rahul</span></div><div class="profile-chip"><div class="avatar-sm" style="background:#1F6FEB">AM</div><span>Anjana</span></div><div class="profile-chip"><div class="avatar-sm" style="background:#2EA043">HK</div><span>Hemesh</span></div></div>
+            <div class="app-nav">
+              <div class="nav-item active"><div class="nav-icon">🏠</div>Home</div>
+              <div class="nav-item"><div class="nav-icon">🗓️</div>Events</div>
+              <div class="nav-item"><div class="nav-icon">👥</div>Network</div>
+              <div class="nav-item"><div class="nav-icon">🏆</div>Ranks</div>
+              <div class="nav-item"><div class="nav-icon">👤</div>Profile</div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-card fc-1"><div class="fc-val">4.8 ⭐</div><div class="fc-label">App Rating</div></div>
+        <div class="floating-card fc-2"><div class="fc-val">2.4K</div><div class="fc-label">Connections Made</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="features-header fade-in">
+      <div class="section-label">Core Features</div>
+      <h2 class="section-title">Everything you need to play, connect & belong</h2>
+      <p class="section-sub">Three powerful pillars that make SportsTribe the only platform you need.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-icon fi-orange">⚽</div>
+        <div class="feature-title">Sports Activity & Event Booking</div>
+        <p class="feature-desc">Find & join local sports events, create meetups, discover venues — all in one place.</p>
+        <ul class="feature-list">
+          <li>Find & join local sports events (football, cricket, badminton)</li>
+          <li>Create and organize sports meetups</li>
+          <li>Venue discovery with availability & booking info</li>
+          <li>Filter by sport, location, skill level, and date</li>
+          <li>Corporate tournament hosting & team registration</li>
+        </ul>
+      </div>
+      <div class="feature-card fade-in" style="transition-delay:.1s">
+        <div class="feature-icon fi-blue">🤝</div>
+        <div class="feature-title">Professional Networking Through Sports</div>
+        <p class="feature-desc">Break out of your work bubble. Connect with industry professionals who share your passion.</p>
+        <ul class="feature-list">
+          <li>AI-powered matchmaking by sport, location & profession</li>
+          <li>Join corporate sports leagues and tournaments</li>
+          <li>Verified profiles for trusted connections</li>
+          <li>In-app messaging and connection requests</li>
+          <li>Weekly AI-curated "Recommended for You" profiles</li>
+        </ul>
+      </div>
+      <div class="feature-card fade-in" style="transition-delay:.2s">
+        <div class="feature-icon fi-green">🏆</div>
+        <div class="feature-title">Fan Engagement & Community</div>
+        <p class="feature-desc">Live your fandom fully. Join IPL/EPL fan groups, attend watch parties, debate with fans.</p>
+        <ul class="feature-list">
+          <li>Create & join fan groups for IPL, EPL, and more</li>
+          <li>Organize and RSVP to match screenings & watch parties</li>
+          <li>Discussion forums for match analysis & predictions</li>
+          <li>Live polls and debate threads</li>
+          <li>Gamification: badges, streaks, and leaderboards</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="container">
+    <div class="events-header fade-in">
+      <div>
+        <div class="section-label">Discover Events</div>
+        <h2 class="section-title">What's happening near you</h2>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('create-event-modal')">+ Create Event</button>
+    </div>
+    <div class="filter-bar fade-in">
+      <button class="filter-btn active" onclick="filterEvents('all',this)">All Sports</button>
+      <button class="filter-btn" onclick="filterEvents('football',this)">⚽ Football</button>
+      <button class="filter-btn" onclick="filterEvents('cricket',this)">🏏 Cricket</button>
+      <button class="filter-btn" onclick="filterEvents('badminton',this)">🏸 Badminton</button>
+      <button class="filter-btn" onclick="filterEvents('watch-party',this)">📺 Watch Party</button>
+    </div>
+    <div class="events-grid" id="events-grid">
+      <div class="event-card fade-in" data-sport="football">
+        <div class="event-banner" style="background:linear-gradient(135deg,#1a3a1a,#2d5a27)">⚽<div class="event-sport-tag">Football</div></div>
+        <div class="event-body">
+          <div class="event-title">Sunday Morning Football</div>
+          <div class="event-meta"><div class="event-meta-item">📅 Sun, 2 Mar 2025 · 7:00 AM</div><div class="event-meta-item">📍 Koramangala Football Ground, Bangalore</div><div class="event-meta-item">⚡ Beginner–Intermediate</div></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>4 left</strong> / 14</div><button class="btn btn-primary btn-sm" onclick="showToast('✅','Joined Sunday Football!')">Join Now</button></div>
+        </div>
+      </div>
+      <div class="event-card fade-in" data-sport="cricket" style="transition-delay:.05s">
+        <div class="event-banner" style="background:linear-gradient(135deg,#3a1a00,#7a3d00)">🏏<div class="event-sport-tag">Cricket</div></div>
+        <div class="event-body">
+          <div class="event-title">Corporate T20 Tournament</div>
+          <div class="event-meta"><div class="event-meta-item">📅 Sat, 8 Mar 2025 · 8:30 AM</div><div class="event-meta-item">📍 BBMP Ground, Indiranagar, Bangalore</div><div class="event-meta-item">⚡ Corporate Teams</div></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>2 teams</strong> left</div><button class="btn btn-primary btn-sm" onclick="showToast('✅','Team registered!')">Register Team</button></div>
+        </div>
+      </div>
+      <div class="event-card fade-in" data-sport="watch-party" style="transition-delay:.1s">
+        <div class="event-banner" style="background:linear-gradient(135deg,#1a0033,#4a0080)">📺<div class="event-sport-tag">Watch Party</div></div>
+        <div class="event-body">
+          <div class="event-title">IPL Final Watch Party 🏏🔥</div>
+          <div class="event-meta"><div class="event-meta-item">📅 Sun, 25 May 2025 · 7:00 PM</div><div class="event-meta-item">📍 Toit Brewpub, Indiranagar</div><div class="event-meta-item">🎟️ ₹200 per person</div></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>12 left</strong> / 80</div><button class="btn btn-primary btn-sm" onclick="showToast('🎉','RSVP confirmed for IPL Final!')">RSVP</button></div>
+        </div>
+      </div>
+      <div class="event-card fade-in" data-sport="badminton" style="transition-delay:.15s">
+        <div class="event-banner" style="background:linear-gradient(135deg,#001a3a,#003580)">🏸<div class="event-sport-tag">Badminton</div></div>
+        <div class="event-body">
+          <div class="event-title">Weekend Badminton Doubles</div>
+          <div class="event-meta"><div class="event-meta-item">📅 Sat, 1 Mar 2025 · 6:00 AM</div><div class="event-meta-item">📍 Smash Badminton Academy, HSR Layout</div><div class="event-meta-item">⚡ All levels welcome</div></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>6 left</strong> / 12</div><button class="btn btn-primary btn-sm" onclick="showToast('✅','Joined Badminton Doubles!')">Join Now</button></div>
+        </div>
+      </div>
+      <div class="event-card fade-in" data-sport="football" style="transition-delay:.2s">
+        <div class="event-banner" style="background:linear-gradient(135deg,#1a1a00,#4a4a00)">⚽<div class="event-sport-tag">Football</div></div>
+        <div class="event-body">
+          <div class="event-title">5-a-Side Football League</div>
+          <div class="event-meta"><div class="event-meta-item">📅 Every Saturday · 6:00 PM</div><div class="event-meta-item">📍 FootballPlus, Whitefield, Bangalore</div><div class="event-meta-item">⚡ Intermediate · ₹150/head</div></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>3 left</strong> / 10</div><button class="btn btn-primary btn-sm" onclick="showToast('✅','Joined the League!')">Join League</button></div>
+        </div>
+      </div>
+      <div class="event-card fade-in" data-sport="watch-party" style="transition-delay:.25s">
+        <div class="event-banner" style="background:linear-gradient(135deg,#001a1a,#003535)">📺<div class="event-sport-tag">Watch Party</div></div>
+        <div class="event-body">
+          <div class="event-title">EPL Matchday Screening</div>
+          <div class="event-meta"><div class="event-meta-item">📅 Sat, 1 Mar 2025 · 9:00 PM</div><div class="event-meta-item">📍 The Humming Tree, Indiranagar</div><div class="event-meta-item">🎟️ Free entry with RSVP</div></div>
+          <div class="event-footer"><div class="slots">Slots: <strong>30 left</strong> / 60</div><button class="btn btn-primary btn-sm" onclick="showToast('✅','EPL RSVP done!')">RSVP Free</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label">Fan Engagement</div>
+      <h2 class="section-title">Find your tribe of fans</h2>
+      <p class="section-sub">Join passionate fan communities, attend watch parties, and debate predictions with fellow sports lovers.</p>
+    </div>
+    <div class="community-grid">
+      <div class="fan-groups">
+        <div class="fan-group active fade-in"><div class="fan-group-icon">🏏</div><div><div class="fan-group-name">IPL Fan Club India</div><div class="fan-group-meta">42,800 members · Very Active</div></div><div class="fan-group-joined">Joined ✓</div></div>
+        <div class="fan-group fade-in" style="transition-delay:.1s"><div class="fan-group-icon">⚽</div><div><div class="fan-group-name">EPL India Fans</div><div class="fan-group-meta">18,200 members · Active</div></div><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showToast('👥','Joined EPL India Fans!')">Join</button></div>
+        <div class="fan-group fade-in" style="transition-delay:.15s"><div class="fan-group-icon">🏙️</div><div><div class="fan-group-name">FC Bangalore</div><div class="fan-group-meta">5,670 members · Moderate</div></div><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showToast('👥','Joined FC Bangalore!')">Join</button></div>
+        <div class="fan-group fade-in" style="transition-delay:.2s"><div class="fan-group-icon">🏸</div><div><div class="fan-group-name">Badminton Lovers India</div><div class="fan-group-meta">9,100 members · Active</div></div><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showToast('👥','Joined Badminton Lovers!')">Join</button></div>
+      </div>
+      <div class="discussion-panel fade-in" style="transition-delay:.1s">
+        <div class="panel-header"><span style="font-size:1.3rem">🏏</span><div><div class="panel-title">IPL Fan Club India</div><div style="font-size:.75rem;color:var(--text-muted)">Discussion · Season 2025</div></div><div class="panel-member-count">42.8K members</div></div>
+        <div class="messages" id="community-messages">
+          <div class="message"><div class="msg-avatar" style="background:#FF6B35">RS</div><div class="msg-bubble"><div class="msg-name">Rahul Sharma</div><div>Anyone watching the MI vs CSK final tonight? 🔥 Hosting a watch party in Koramangala!</div></div></div>
+          <div class="message"><div class="msg-avatar" style="background:#1F6FEB">AM</div><div class="msg-bubble"><div class="msg-name">Anjana M.</div><div>Rohit Sharma is on fire this season! Think MI lifts the trophy? 🏆</div></div></div>
+          <div class="message"><div class="msg-avatar" style="background:#2EA043">PK</div><div class="msg-bubble"><div class="msg-name">Piyush K.</div><div>CSK fan here! Dhoni's finishing is unmatched. See you all at the watch party! 🦁</div></div></div>
+          <div class="message"><div class="msg-avatar" style="background:#9C27B0">HM</div><div class="msg-bubble"><div class="msg-name">Hemesh M.</div><div>Venue booked for 80 people! RSVP link is up on the Events page 🎉</div></div></div>
+        </div>
+        <div class="poll-box">
+          <div class="poll-q">🗳️ Who wins IPL 2025?</div>
+          <div class="poll-option" onclick="votePoll(this)"><span>MI 🔵</span><div class="poll-bar-wrap"><div class="poll-bar" style="width:52%"></div></div><span class="poll-pct">52%</span></div>
+          <div class="poll-option" onclick="votePoll(this)"><span>CSK 🟡</span><div class="poll-bar-wrap"><div class="poll-bar" style="width:38%"></div></div><span class="poll-pct">38%</span></div>
+          <div class="poll-option" onclick="votePoll(this)"><span>Others 🟣</span><div class="poll-bar-wrap"><div class="poll-bar" style="width:10%"></div></div><span class="poll-pct">10%</span></div>
+        </div>
+        <div class="msg-input-row">
+          <input class="msg-input" id="community-input" placeholder="Add to the discussion..." onkeydown="if(event.key==='Enter')sendMsg()">
+          <button class="btn btn-primary btn-sm" onclick="sendMsg()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NETWORKING -->
+<section id="networking">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label">AI Networking</div>
+      <h2 class="section-title">Connect with professionals<br>who share your passion</h2>
+      <p class="section-sub">Our AI matches you with the right people — based on your sport, profession, and location.</p>
+    </div>
+    <div class="tab-group fade-in">
+      <button class="tab-btn active" onclick="switchNetTab('recommended',this)">🤖 AI Recommended</button>
+      <button class="tab-btn" onclick="switchNetTab('nearby',this)">📍 Nearby</button>
+      <button class="tab-btn" onclick="switchNetTab('corporate',this)">🏢 Corporate Leagues</button>
+    </div>
+    <div class="network-grid" id="network-grid">
+      <div class="profile-card fade-in"><div class="ai-badge">🤖 AI Match · 94%</div><div class="profile-avatar" style="background:#FF6B35">RS</div><div class="profile-name">Rahul Sharma</div><div class="profile-job">Software Engineer · Infosys</div><div class="profile-sports"><div class="sport-chip">⚽ Football</div><div class="sport-chip">🏏 Cricket</div></div><div class="mutual">👥 3 mutual connections</div><button class="btn btn-primary btn-sm" style="width:100%" onclick="showToast('🤝','Request sent to Rahul!')">Connect</button></div>
+      <div class="profile-card fade-in" style="transition-delay:.05s"><div class="ai-badge">🤖 AI Match · 89%</div><div class="profile-avatar" style="background:#1F6FEB">AM</div><div class="profile-name">Anjana Ellath</div><div class="profile-job">Product Manager · Flipkart</div><div class="profile-sports"><div class="sport-chip">🏸 Badminton</div><div class="sport-chip">🏃 Running</div></div><div class="mutual">👥 7 mutual connections</div><button class="btn btn-primary btn-sm" style="width:100%" onclick="showToast('🤝','Request sent to Anjana!')">Connect</button></div>
+      <div class="profile-card fade-in" style="transition-delay:.1s"><div class="ai-badge">🤖 AI Match · 86%</div><div class="profile-avatar" style="background:#2EA043">HM</div><div class="profile-name">Hemesh Mishra</div><div class="profile-job">Data Analyst · Amazon</div><div class="profile-sports"><div class="sport-chip">🏏 Cricket</div><div class="sport-chip">⚽ Football</div></div><div class="mutual">👥 2 mutual connections</div><button class="btn btn-primary btn-sm" style="width:100%" onclick="showToast('🤝','Request sent to Hemesh!')">Connect</button></div>
+      <div class="profile-card fade-in" style="transition-delay:.15s"><div class="ai-badge">🤖 AI Match · 81%</div><div class="profile-avatar" style="background:#9C27B0">PK</div><div class="profile-name">Priya Kapoor</div><div class="profile-job">Marketing Lead · Swiggy</div><div class="profile-sports"><div class="sport-chip">🏸 Badminton</div><div class="sport-chip">🧘 Yoga</div></div><div class="mutual">👥 5 mutual connections</div><button class="btn btn-primary btn-sm" style="width:100%" onclick="showToast('🤝','Request sent to Priya!')">Connect</button></div>
+      <div class="profile-card fade-in" style="transition-delay:.2s"><div class="ai-badge">🤖 AI Match · 78%</div><div class="profile-avatar" style="background:#FF9800">VN</div><div class="profile-name">Vikram Nair</div><div class="profile-job">Sales Manager · Microsoft</div><div class="profile-sports"><div class="sport-chip">⚽ Football</div><div class="sport-chip">🏊 Swimming</div></div><div class="mutual">👥 1 mutual connection</div><button class="btn btn-primary btn-sm" style="width:100%" onclick="showToast('🤝','Request sent to Vikram!')">Connect</button></div>
+      <div class="profile-card fade-in" style="transition-delay:.25s"><div class="ai-badge">🤖 AI Match · 75%</div><div class="profile-avatar" style="background:#E91E63">SD</div><div class="profile-name">Sneha Das</div><div class="profile-job">UX Designer · Zomato</div><div class="profile-sports"><div class="sport-chip">🏏 Cricket</div><div class="sport-chip">🏓 Table Tennis</div></div><div class="mutual">👥 4 mutual connections</div><button class="btn btn-primary btn-sm" style="width:100%" onclick="showToast('🤝','Request sent to Sneha!')">Connect</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label">Gamification</div>
+      <h2 class="section-title">Compete. Earn. Rise. 🏆</h2>
+      <p class="section-sub">Earn points for every game, event, and connection you make. Climb the leaderboard and unlock exclusive badges.</p>
+    </div>
+    <div class="leaderboard-grid">
+      <div class="lb-table fade-in">
+        <div class="lb-header"><span>🏆</span><span style="font-weight:700">Monthly Leaderboard</span><span style="margin-left:auto;font-size:.78rem;color:var(--text-muted)">March 2025</span></div>
+        <div class="lb-row"><div class="lb-rank rank-gold">🥇</div><div class="lb-avatar" style="background:#FF6B35">RS</div><div class="lb-info"><div class="lb-name">Rahul Sharma</div><div class="lb-loc">Bangalore · Football, Cricket</div></div><div style="text-align:right"><div class="lb-points">4,820</div><div class="lb-pts-label">pts</div></div></div>
+        <div class="lb-row"><div class="lb-rank rank-silver">🥈</div><div class="lb-avatar" style="background:#1F6FEB">AM</div><div class="lb-info"><div class="lb-name">Anjana Ellath</div><div class="lb-loc">Mumbai · Badminton</div></div><div style="text-align:right"><div class="lb-points">4,210</div><div class="lb-pts-label">pts</div></div></div>
+        <div class="lb-row"><div class="lb-rank rank-bronze">🥉</div><div class="lb-avatar" style="background:#2EA043">PK</div><div class="lb-info"><div class="lb-name">Piyush Mundada</div><div class="lb-loc">Pune · Cricket, Football</div></div><div style="text-align:right"><div class="lb-points">3,890</div><div class="lb-pts-label">pts</div></div></div>
+        <div class="lb-row"><div class="lb-rank" style="color:var(--text-muted)">4</div><div class="lb-avatar" style="background:#9C27B0">HM</div><div class="lb-info"><div class="lb-name">Hemesh Mishra</div><div class="lb-loc">Hyderabad · Football</div></div><div style="text-align:right"><div class="lb-points">3,420</div><div class="lb-pts-label">pts</div></div></div>
+        <div class="lb-row"><div class="lb-rank" style="color:var(--text-muted)">5</div><div class="lb-avatar" style="background:#FF9800">VN</div><div class="lb-info"><div class="lb-name">Vikram Nair</div><div class="lb-loc">Chennai · Swimming</div></div><div style="text-align:right"><div class="lb-points">3,100</div><div class="lb-pts-label">pts</div></div></div>
+        <div class="lb-row me" id="lb-you-row"><div class="lb-rank" style="color:var(--orange)">12</div><div class="lb-avatar" id="lb-you-av" style="background:var(--gradient)">You</div><div class="lb-info"><div class="lb-name" id="lb-you-name">You</div><div class="lb-loc">Bangalore · Multiple sports</div></div><div style="text-align:right"><div class="lb-points">1,640</div><div class="lb-pts-label">pts</div></div></div>
+      </div>
+      <div class="fade-in" style="transition-delay:.1s">
+        <div class="badges-panel">
+          <h3>Your Badges</h3>
+          <div class="badges-grid">
+            <div class="badge-item"><div class="badge-icon">⚡</div><div class="badge-name">Early Adopter</div><div class="badge-desc">Joined in beta</div></div>
+            <div class="badge-item"><div class="badge-icon">🤝</div><div class="badge-name">Networker</div><div class="badge-desc">10 connections</div></div>
+            <div class="badge-item"><div class="badge-icon">🏃</div><div class="badge-name">Event Goer</div><div class="badge-desc">5 events joined</div></div>
+            <div class="badge-item locked"><div class="badge-icon">🔥</div><div class="badge-name">Streak Master</div><div class="badge-desc">30-day streak</div></div>
+            <div class="badge-item locked"><div class="badge-icon">👑</div><div class="badge-name">Tribe Leader</div><div class="badge-desc">Host 10 events</div></div>
+            <div class="badge-item locked"><div class="badge-icon">🌟</div><div class="badge-name">VIP Member</div><div class="badge-desc">Premium user</div></div>
+          </div>
+          <div style="margin-top:22px">
+            <div class="progress-label"><span>Level 3 → Level 4</span><span style="color:var(--orange)">1,640 / 2,000 pts</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:82%"></div></div>
+            <div class="progress-label"><span>Streak Bonus</span><span style="color:var(--orange)">7 / 30 days</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:23%"></div></div>
+            <div class="progress-label"><span>Events Attended</span><span style="color:var(--orange)">5 / 10</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="pricing-header fade-in">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Simple, transparent pricing</h2>
+      <p class="section-sub">Start free and upgrade when you're ready for the full SportsTribe experience.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card fade-in">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">₹0 <span>/ month</span></div>
+        <p class="plan-desc">Everything you need to get started with sports networking.</p>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Browse & join public events</li>
+          <li><span class="check">✓</span> Create 1 event per month</li>
+          <li><span class="check">✓</span> Join fan groups</li>
+          <li><span class="check">✓</span> Up to 20 connections</li>
+          <li><span class="check">✓</span> Basic leaderboard access</li>
+          <li><span class="cross">✗</span> <span style="color:var(--text-muted)">AI matchmaking</span></li>
+          <li><span class="cross">✗</span> <span style="color:var(--text-muted)">Verified profile badge</span></li>
+          <li><span class="cross">✗</span> <span style="color:var(--text-muted)">VIP event access</span></li>
+        </ul>
+        <button class="btn btn-ghost" style="width:100%" onclick="showToast('✅','You are on the Free plan!')">Current Plan</button>
+      </div>
+      <div class="price-card featured fade-in" style="transition-delay:.1s">
+        <div class="popular-ribbon">Most Popular</div>
+        <div class="plan-name">Premium</div>
+        <div class="plan-price">₹199 <span>/ month</span></div>
+        <p class="plan-desc">Unlock the full power of sports-based professional networking.</p>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Everything in Free</li>
+          <li><span class="check">✓</span> Unlimited events & connections</li>
+          <li><span class="check">✓</span> <strong>AI-powered networking matches</strong></li>
+          <li><span class="check">✓</span> <strong>Verified profile badge</strong></li>
+          <li><span class="check">✓</span> VIP access to exclusive events</li>
+          <li><span class="check">✓</span> Venue booking discounts (up to 20%)</li>
+          <li><span class="check">✓</span> Priority customer support</li>
+          <li><span class="check">✓</span> Premium leaderboard & exclusive badges</li>
+        </ul>
+        <button class="btn btn-primary" style="width:100%" onclick="showToast('🌟','Premium trial started! 7 days free.')">Start 7-Day Free Trial</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-box fade-in">
+      <h2 class="cta-title">Your next sports connection<br>is waiting 🚀</h2>
+      <p class="cta-sub">Join thousands of professionals and fans across India building meaningful connections through sports on SportsTribe.</p>
+      <div class="cta-btns">
+        <button class="btn btn-white btn-primary" onclick="document.getElementById('events').scrollIntoView({behavior:'smooth'})">Find Events Near You →</button>
+        <button class="btn btn-outline-white" onclick="document.getElementById('networking').scrollIntoView({behavior:'smooth'})">Explore Connections</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo"><div class="logo-icon">⚡</div>Sports<span>Tribe</span></div>
+        <p>Connecting professionals and sports fans through shared passions. Play, network, and belong with SportsTribe.</p>
+        <div class="social-links">
+          <a class="social-link" onclick="showToast('🔗','Opening LinkedIn...')">in</a>
+          <a class="social-link" onclick="showToast('🐦','Opening Twitter/X...')">𝕏</a>
+          <a class="social-link" onclick="showToast('📸','Opening Instagram...')">📸</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#events">Browse Events</a></li><li><a href="#community">Fan Communities</a></li><li><a href="#networking">Networking</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Help Center</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">Community Guidelines</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 SportsTribe. All rights reserved. Built with ❤️ for India's sports community.</p><p>🇮🇳 Made in India</p></div>
+  </div>
+</footer>
+
+<!-- Create Event Modal -->
+<div class="modal-overlay" id="create-event-modal" onclick="if(event.target===this)closeModal('create-event-modal')">
+  <div class="modal" style="max-width:520px">
+    <button class="modal-close" onclick="closeModal('create-event-modal')">×</button>
+    <div class="modal-title">Create an Event</div>
+    <p class="modal-sub">Set up your sports meetup and invite the tribe!</p>
+    <div class="form-group"><label class="form-label">Event Name</label><input class="form-input" type="text" placeholder="e.g. Sunday Morning Football"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Sport Type</label><select class="form-input"><option>⚽ Football</option><option>🏏 Cricket</option><option>🏸 Badminton</option><option>📺 Watch Party</option><option>🏊 Swimming</option></select></div>
+      <div class="form-group"><label class="form-label">Max Participants</label><input class="form-input" type="number" placeholder="14" min="2" max="100"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date"></div>
+      <div class="form-group"><label class="form-label">Time</label><input class="form-input" type="time"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Venue / Location</label><input class="form-input" type="text" placeholder="e.g. Koramangala Football Ground, Bangalore"></div>
+    <div class="form-group"><label class="form-label">Entry Fee (₹ · 0 for free)</label><input class="form-input" type="number" placeholder="0" min="0"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="showToast('✅','Event created & listed!');closeModal('create-event-modal')">🚀 Publish Event</button>
+  </div>
+</div>
+
+</div><!-- /app-content -->
+
+<!-- Toast -->
+<div class="toast" id="toast"><span id="toast-icon">✅</span><span id="toast-msg">Done!</span></div>
+
+<script>
+/* ══════════════════════════════════════
+   DEMO ACCOUNTS
+══════════════════════════════════════ */
+const ACCOUNTS = {
+  'rahul@sportstribe.com': { password:'Tribe@2025', name:'Rahul Sharma', firstName:'Rahul', initials:'RS', color:'#FF6B35', pts:'4,820 pts' },
+  'anjana@sportstribe.com':{ password:'Tribe@2025', name:'Anjana Ellath', firstName:'Anjana', initials:'AE', color:'#1F6FEB', pts:'4,210 pts' },
+  'demo@sportstribe.com':  { password:'demo1234',   name:'Demo User',    firstName:'Demo',   initials:'DU', color:'#2EA043', pts:'1,640 pts' },
+};
+
+/* ══════════════════════════════════════
+   SESSION (localStorage)
+══════════════════════════════════════ */
+function saveSession(user) { try { localStorage.setItem('st_session', JSON.stringify(user)); } catch(e){} }
+function loadSession()     { try { return JSON.parse(localStorage.getItem('st_session')); } catch(e){ return null; } }
+function clearSession()    { try { localStorage.removeItem('st_session'); } catch(e){} }
+
+/* ══════════════════════════════════════
+   BOOT
+══════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  const session = loadSession();
+  if (session) {
+    showApp(session);
+  }
+});
+
+/* ══════════════════════════════════════
+   AUTH — helpers
+══════════════════════════════════════ */
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-signup').classList.toggle('active', tab==='signup');
+  document.getElementById('login-form').style.display  = tab==='login'  ? '' : 'none';
+  document.getElementById('signup-form').style.display = tab==='signup' ? '' : 'none';
+  document.getElementById('login-alert').classList.remove('show');
+  document.getElementById('signup-alert').classList.remove('show');
+}
+
+function fillDemo(email, pw) {
+  switchAuthTab('login');
+  document.getElementById('login-email').value    = email;
+  document.getElementById('login-password').value = pw;
+  document.getElementById('login-email').dispatchEvent(new Event('input'));
+}
+
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁'; }
+}
+
+/* ── LOGIN ── */
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pw    = document.getElementById('login-password').value;
+  const alert = document.getElementById('login-alert');
+  alert.classList.remove('show');
+
+  if (!email) { alert.textContent='Please enter your email address.'; alert.classList.add('show'); return; }
+  if (!pw)    { alert.textContent='Please enter your password.'; alert.classList.add('show'); return; }
+
+  // Check against known accounts
+  const acct = ACCOUNTS[email];
+  if (!acct || acct.password !== pw) {
+    alert.textContent = '❌ Incorrect email or password. Try a demo account from the left panel!';
+    alert.classList.add('show');
+    document.getElementById('login-password').classList.add('error');
+    setTimeout(() => document.getElementById('login-password').classList.remove('error'), 2000);
+    return;
+  }
+  const user = { email, ...acct };
+  saveSession(user);
+  showApp(user);
+}
+
+/* ── SSO LOGIN ── */
+function doSSOLogin(provider) {
+  // Auto-log in as demo via SSO
+  const user = { email:'demo@sportstribe.com', ...ACCOUNTS['demo@sportstribe.com'] };
+  saveSession(user);
+  showToast('🔵', `Signed in with ${provider}!`);
+  setTimeout(() => showApp(user), 800);
+}
+
+/* ── SIGN UP ── */
+function doSignup() {
+  const fname = document.getElementById('su-fname').value.trim();
+  const lname = document.getElementById('su-lname').value.trim();
+  const email = document.getElementById('su-email').value.trim().toLowerCase();
+  const pw    = document.getElementById('su-pw').value;
+  const alert = document.getElementById('signup-alert');
+  alert.classList.remove('show');
+
+  if (!fname) { alert.textContent='Please enter your first name.'; alert.classList.add('show'); return; }
+  if (!email || !email.includes('@')) { alert.textContent='Please enter a valid email.'; alert.classList.add('show'); return; }
+  if (pw.length < 8) { alert.textContent='Password must be at least 8 characters.'; alert.classList.add('show'); return; }
+
+  // Create new account in-memory + save
+  const initials = (fname[0]+(lname[0]||fname[1]||'?')).toUpperCase();
+  const colors   = ['#FF6B35','#1F6FEB','#2EA043','#9C27B0','#FF9800','#E91E63'];
+  const color    = colors[Math.floor(Math.random()*colors.length)];
+  const user = { email, name: fname+' '+lname, firstName: fname, initials, color, pts:'0 pts' };
+  ACCOUNTS[email] = { password: pw, ...user };
+  saveSession(user);
+  showToast('🎉','Account created! Welcome to the tribe!');
+  showApp(user);
+}
+
+/* ══════════════════════════════════════
+   SHOW APP / LOGOUT
+══════════════════════════════════════ */
+function showApp(user) {
+  // Update UI with user info
+  document.getElementById('nav-avatar').textContent  = user.initials;
+  document.getElementById('nav-avatar').style.background = user.color;
+  document.getElementById('nav-name').textContent    = user.firstName;
+  document.getElementById('nav-pts').textContent     = user.pts;
+  document.getElementById('dd-fullname').textContent = user.name;
+  document.getElementById('dd-email').textContent    = user.email;
+  document.getElementById('hero-name').textContent   = user.firstName;
+  document.getElementById('lb-you-av').textContent   = user.initials;
+  document.getElementById('lb-you-av').style.background = user.color;
+  document.getElementById('lb-you-name').textContent = user.name;
+
+  // Show app, hide auth
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('app-content').style.display = '';
+
+  // Kick off scroll animations
+  setTimeout(observeAll, 100);
+}
+
+function doLogout() {
+  clearSession();
+  closeDropdown();
+  document.getElementById('app-content').style.display = 'none';
+  document.getElementById('auth-screen').classList.remove('hidden');
+  document.getElementById('login-email').value    = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-alert').classList.remove('show');
+  switchAuthTab('login');
+  showToast('👋','Logged out. See you soon!');
+}
+
+/* ══════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('open'); }
+function closeMobileMenu()  { document.getElementById('mobile-menu').classList.remove('open'); }
+
+function toggleDropdown() { document.getElementById('user-dropdown').classList.toggle('open'); }
+function closeDropdown()  { document.getElementById('user-dropdown').classList.remove('open'); }
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('user-menu-wrap');
+  if (wrap && !wrap.contains(e.target)) closeDropdown();
+});
+
+/* ══════════════════════════════════════
+   MODALS
+══════════════════════════════════════ */
+function openModal(id)  { document.getElementById(id).classList.add('active'); document.body.style.overflow='hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow=''; }
+
+/* ══════════════════════════════════════
+   EVENT FILTERS
+══════════════════════════════════════ */
+function filterEvents(sport, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#events-grid .event-card').forEach(card => {
+    card.style.display = (sport==='all' || card.dataset.sport===sport) ? '' : 'none';
+  });
+}
+
+/* ══════════════════════════════════════
+   COMMUNITY CHAT
+══════════════════════════════════════ */
+const msgColors = ['#FF6B35','#1F6FEB','#2EA043','#9C27B0','#FF9800','#E91E63'];
+let msgIdx = 0;
+function sendMsg() {
+  const input = document.getElementById('community-input');
+  const text  = input.value.trim();
+  if (!text) return;
+  const msgs = document.getElementById('community-messages');
+  const session = loadSession();
+  const initials = session ? session.initials : 'You';
+  const color    = session ? session.color : msgColors[msgIdx % msgColors.length];
+  const name     = session ? session.firstName : 'You';
+  const el = document.createElement('div');
+  el.className = 'message';
+  el.innerHTML = `<div class="msg-avatar" style="background:${color}">${initials}</div><div class="msg-bubble"><div class="msg-name">${esc(name)}</div><div>${esc(text)}</div></div>`;
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+  input.value = '';
+  msgIdx++;
+  showToast('💬','Message sent!');
+}
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ══════════════════════════════════════
+   POLL
+══════════════════════════════════════ */
+let voted = false;
+function votePoll(el) {
+  if (voted) { showToast('ℹ️','You already voted!'); return; }
+  voted = true;
+  showToast('✅','Vote cast!');
+}
+
+/* ══════════════════════════════════════
+   NETWORK TABS
+══════════════════════════════════════ */
+const netData = {
+  recommended: [
+    {i:'RS',n:'Rahul Sharma',j:'Software Engineer · Infosys',s:['⚽ Football','🏏 Cricket'],m:3,match:94,c:'#FF6B35'},
+    {i:'AM',n:'Anjana Ellath',j:'Product Manager · Flipkart',s:['🏸 Badminton','🏃 Running'],m:7,match:89,c:'#1F6FEB'},
+    {i:'HM',n:'Hemesh Mishra',j:'Data Analyst · Amazon',s:['🏏 Cricket','⚽ Football'],m:2,match:86,c:'#2EA043'},
+    {i:'PK',n:'Priya Kapoor',j:'Marketing Lead · Swiggy',s:['🏸 Badminton','🧘 Yoga'],m:5,match:81,c:'#9C27B0'},
+    {i:'VN',n:'Vikram Nair',j:'Sales Manager · Microsoft',s:['⚽ Football','🏊 Swimming'],m:1,match:78,c:'#FF9800'},
+    {i:'SD',n:'Sneha Das',j:'UX Designer · Zomato',s:['🏏 Cricket','🏓 Table Tennis'],m:4,match:75,c:'#E91E63'},
+  ],
+  nearby: [
+    {i:'AK',n:'Arjun Kumar',j:'Tech Lead · Wipro',s:['⚽ Football','🏏 Cricket'],m:2,match:null,c:'#00BCD4'},
+    {i:'MG',n:'Meera Gupta',j:'HR Manager · TCS',s:['🏸 Badminton','🏃 Running'],m:4,match:null,c:'#8BC34A'},
+    {i:'RP',n:'Raj Patel',j:'Finance Analyst · Deloitte',s:['🏏 Cricket'],m:1,match:null,c:'#FF5722'},
+    {i:'NS',n:'Nisha Singh',j:'Engineer · Bosch',s:['🏸 Badminton','🧘 Yoga'],m:6,match:null,c:'#673AB7'},
+    {i:'KJ',n:'Kiran Joshi',j:'Design Lead · Razorpay',s:['⚽ Football'],m:0,match:null,c:'#009688'},
+    {i:'SR',n:'Sana Raza',j:'PM · Oyo',s:['🏓 Table Tennis','🏃 Running'],m:3,match:null,c:'#F44336'},
+  ],
+  corporate: [
+    {i:'IF',n:'Infosys FC',j:'Corporate League · 22 players',s:['⚽ Football'],m:null,match:null,c:'#1F6FEB',team:true},
+    {i:'TC',n:'TCS Cricket XI',j:'Corporate League · 15 players',s:['🏏 Cricket'],m:null,match:null,c:'#FF6B35',team:true},
+    {i:'WB',n:'Wipro Badminton',j:'Corporate League · 8 players',s:['🏸 Badminton'],m:null,match:null,c:'#2EA043',team:true},
+    {i:'AR',n:'Amazon Runners',j:'Running Club · 30 members',s:['🏃 Running'],m:null,match:null,c:'#FF9800',team:true},
+    {i:'GS',n:'Google Sports Club',j:'Multi-sport · 50 members',s:['🏸','🏏','⚽'],m:null,match:null,c:'#E91E63',team:true},
+    {i:'FF',n:'Flipkart Football',j:'Corporate League · 18 players',s:['⚽ Football'],m:null,match:null,c:'#9C27B0',team:true},
+  ]
+};
+function switchNetTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const grid = document.getElementById('network-grid');
+  grid.innerHTML = netData[tab].map((p,idx)=>`
+    <div class="profile-card fade-in" style="transition-delay:${idx*.05}s">
+      <div class="${p.team ? 'ai-badge" style="background:rgba(255,152,0,.12);color:#FF9800' : 'ai-badge'}">${p.team ? '🏢 Corporate Team' : p.match ? `🤖 AI Match · ${p.match}%` : '📍 Nearby'}</div>
+      <div class="profile-avatar" style="background:${p.c}">${p.i}</div>
+      <div class="profile-name">${p.n}</div>
+      <div class="profile-job">${p.j}</div>
+      <div class="profile-sports">${p.s.map(s=>`<div class="sport-chip">${s}</div>`).join('')}</div>
+      <div class="mutual">${p.m!==null?`👥 ${p.m} mutual connection${p.m!==1?'s':''}`:'&nbsp;'}</div>
+      <button class="btn btn-primary btn-sm" style="width:100%" onclick="showToast('🤝','Request sent to ${p.n}!')">${p.team?'Join Team':'Connect'}</button>
+    </div>`).join('');
+  setTimeout(() => grid.querySelectorAll('.fade-in').forEach(el => el.classList.add('visible')), 50);
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+let toastTmr;
+function showToast(icon, msg) {
+  clearTimeout(toastTmr);
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent  = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  toastTmr = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ══════════════════════════════════════
+   SCROLL ANIMATIONS
+══════════════════════════════════════ */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+function observeAll() {
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+}
+</script>
+</body>
+</html>
